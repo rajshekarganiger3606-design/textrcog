@@ -24,7 +24,7 @@ A production-oriented Flask application for live English, Hindi, and Hinglish tr
 | Speech AI | Faster-Whisper, OpenAI Whisper multilingual model |
 | Database | SQLAlchemy, SQLite, MySQL with PyMySQL |
 | Frontend | HTML5, CSS3, JavaScript, MediaRecorder, Web Audio |
-| Production server | Gunicorn + Eventlet |
+| Production server | Gunicorn threaded worker + Socket.IO threading mode |
 
 ## Architecture
 
@@ -132,7 +132,7 @@ Tests cover CRUD operations, validation, search, pagination, and dashboard stati
 4. Use the included Procfile:
 
 ```text
-web: gunicorn --worker-class eventlet -w 1 app:app
+web: gunicorn --worker-class gthread --workers 1 --threads 100 app:app
 ```
 
 5. Serve over HTTPS. Microphone access and MediaRecorder recording require a secure origin.

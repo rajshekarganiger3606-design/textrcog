@@ -22,7 +22,7 @@ db.init_app(app)
 socketio = SocketIO(
     app,
     cors_allowed_origins=os.getenv("CORS_ALLOWED_ORIGINS", "*").split(","),
-    async_mode=os.getenv("SOCKETIO_ASYNC_MODE") or None,
+    async_mode=os.getenv("SOCKETIO_ASYNC_MODE", "threading"),
     max_http_buffer_size=8 * 1024 * 1024,
 )
 
