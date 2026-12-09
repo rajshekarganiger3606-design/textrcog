@@ -71,6 +71,19 @@ async function api(url, method = "GET", body) {
   return res.status === 204 ? null : res.json();
 }
 
+async function copyText(text) {
+  if (!text.trim()) {
+    $("feedback").textContent = "There is no transcript to copy.";
+    return;
+  }
+  try {
+    await navigator.clipboard.writeText(text);
+    $("feedback").textContent = "Transcript copied.";
+  } catch (_) {
+    $("feedback").textContent = "Clipboard access is unavailable in this browser.";
+  }
+}
+
 // ---------- Dashboard (CRUD) ----------
 async function loadHistory() {
   const q = encodeURIComponent($("search").value.trim());
@@ -83,6 +96,7 @@ async function loadHistory() {
       <td>${esc(t.language)}</td>
       <td>${new Date(t.created_at).toLocaleString()}</td>
       <td class="actions">
+        <button data-copy="${t.id}">Copy</button>
         <button data-edit="${t.id}">Edit</button>
         <button class="danger" data-del="${t.id}">Delete</button>
       </td>
@@ -91,8 +105,10 @@ async function loadHistory() {
 }
 
 $("rows").addEventListener("click", async (e) => {
-  const edit = e.target.dataset.edit, del = e.target.dataset.del;
-  if (edit) {
+  const copy = e.target.dataset.copy, edit = e.target.dataset.edit, del = e.target.dataset.del;
+  if (copy) {
+    await copyText(window.__items[copy].text);
+  } else if (edit) {
     editingId = edit;
     $("editText").value = window.__items[edit].text;
     $("editDlg").showModal();
@@ -116,6 +132,7 @@ $("save").onclick = async () => {
   finalText = ""; render();
   loadHistory();
 };
+$("copyLive").onclick = () => copyText($("live").innerText.trim());
 $("clear").onclick = () => { finalText = ""; render(); };
 
 let timer;

@@ -48,3 +48,15 @@ def test_health_and_original_speech_recognition_ui():
     script = client.get("/static/app.js")
     assert script.status_code == 200
     assert b"window.SpeechRecognition || window.webkitSpeechRecognition" in script.data
+
+
+def test_transcripts_can_be_copied_from_the_editor_and_history():
+    client = app.test_client()
+    page = client.get("/")
+    script = client.get("/static/app.js")
+
+    assert b'id="copyLive"' in page.data
+    assert b'aria-live="polite"' in page.data
+    assert b'data-copy="${t.id}"' in script.data
+    assert b"navigator.clipboard.writeText(text)" in script.data
+    assert b"Clipboard access is unavailable" in script.data
