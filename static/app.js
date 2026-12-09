@@ -74,7 +74,8 @@ async function api(url, method = "GET", body) {
 // ---------- Dashboard (CRUD) ----------
 async function loadHistory() {
   const q = encodeURIComponent($("search").value.trim());
-  const items = await api(`/api/transcriptions?q=${q}`);
+  const language = encodeURIComponent($("languageFilter").value);
+  const items = await api(`/api/transcriptions?q=${q}&language=${language}`);
   $("empty").hidden = items.length > 0;
   $("rows").innerHTML = items.map((t) => `
     <tr>
@@ -120,6 +121,7 @@ $("clear").onclick = () => { finalText = ""; render(); };
 
 let timer;
 $("search").addEventListener("input", () => { clearTimeout(timer); timer = setTimeout(loadHistory, 250); });
+$("languageFilter").addEventListener("change", loadHistory);
 
 $("start").onclick = startListening;
 $("stop").onclick = stopListening;
