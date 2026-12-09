@@ -10,7 +10,11 @@ const esc = (s) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">
 
 // ---------- Real-time transcription (Web Speech API) ----------
 function render(interim = "") {
+  const visibleText = finalText + interim;
   $("live").innerHTML = esc(finalText) + (interim ? `<span class="interim">${esc(interim)}</span>` : "");
+  const words = visibleText.trim().split(/\s+/).filter(Boolean).length;
+  const characters = Array.from(visibleText).length;
+  $("transcriptCount").textContent = `${words} words · ${characters} characters`;
 }
 
 function setStatus(text, on = false) {
