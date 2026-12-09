@@ -48,3 +48,15 @@ def test_health_and_original_speech_recognition_ui():
     script = client.get("/static/app.js")
     assert script.status_code == 200
     assert b"window.SpeechRecognition || window.webkitSpeechRecognition" in script.data
+
+
+def test_editor_shows_live_word_and_character_counts():
+    client = app.test_client()
+
+    page = client.get("/")
+    script = client.get("/static/app.js")
+
+    assert b'id="transcriptCount"' in page.data
+    assert b"0 words" in page.data
+    assert b"visibleText.trim().split(/\\s+/).filter(Boolean).length" in script.data
+    assert b"Array.from(visibleText).length" in script.data
