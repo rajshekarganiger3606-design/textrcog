@@ -3,6 +3,9 @@
 Flask + MySQL web app. Speak into the mic; words appear live (interim results in grey, final in black).
 Save transcripts to MySQL and manage them (Create / Read / Update / Delete) in the dashboard.
 
+## Live deployment
+[Open the app](https://textrcog.onrender.com)
+
 ## Stack
 - Backend: Python, Flask, Flask-SQLAlchemy, PyMySQL, Gunicorn
 - Database: MySQL (utf8mb4 so Devanagari is stored correctly)
