@@ -1,6 +1,7 @@
 # Speech to Text (Hindi + English, real-time)
 
 Flask + MySQL web app. Speak into the mic; words appear live (interim results in grey, final in black).
+Save a transcript from the editor with Ctrl+Enter or ⌘+Enter.
 Save transcripts to MySQL and manage them (Create / Read / Update / Delete) in the dashboard.
 
 ## Live deployment
