@@ -48,3 +48,16 @@ def test_health_and_original_speech_recognition_ui():
     script = client.get("/static/app.js")
     assert script.status_code == 200
     assert b"window.SpeechRecognition || window.webkitSpeechRecognition" in script.data
+
+
+def test_transcript_editor_advertises_and_handles_save_shortcut():
+    client = app.test_client()
+
+    page = client.get("/")
+    script = client.get("/static/app.js")
+
+    assert b"Ctrl+Enter" in page.data
+    assert b"\xe2\x8c\x98+Enter" in page.data
+    assert b'$("live").addEventListener("keydown"' in script.data
+    assert b"(event.ctrlKey || event.metaKey) && event.key === \"Enter\"" in script.data
+    assert b'$("save").click()' in script.data

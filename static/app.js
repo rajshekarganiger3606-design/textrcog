@@ -116,6 +116,12 @@ $("save").onclick = async () => {
   finalText = ""; render();
   loadHistory();
 };
+$("live").addEventListener("keydown", (event) => {
+  if ((event.ctrlKey || event.metaKey) && event.key === "Enter") {
+    event.preventDefault();
+    $("save").click();
+  }
+});
 $("clear").onclick = () => { finalText = ""; render(); };
 
 let timer;
