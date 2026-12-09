@@ -1,8 +1,10 @@
+import csv
+import io
 import os
 from datetime import datetime
 
 from dotenv import load_dotenv
-from flask import Flask, jsonify, render_template, request
+from flask import Flask, Response, jsonify, render_template, request
 from flask_sqlalchemy import SQLAlchemy
 
 load_dotenv()
@@ -63,6 +65,29 @@ def list_transcriptions():
         query = query.filter(Transcription.text.like(f"%{q}%"))
     items = query.order_by(Transcription.created_at.desc()).limit(500).all()
     return jsonify([t.to_dict() for t in items])
+
+
+@app.get("/api/transcriptions/export.csv")
+def export_transcriptions():
+    output = io.StringIO(newline="")
+    writer = csv.writer(output)
+    writer.writerow(["id", "text", "language", "created_at", "updated_at"])
+    items = Transcription.query.order_by(Transcription.created_at.desc()).all()
+    for item in items:
+        writer.writerow(
+            [
+                item.id,
+                item.text,
+                item.language,
+                item.created_at.isoformat() + "Z",
+                item.updated_at.isoformat() + "Z",
+            ]
+        )
+    return Response(
+        "\ufeff" + output.getvalue(),
+        mimetype="text/csv; charset=utf-8",
+        headers={"Content-Disposition": "attachment; filename=transcriptions.csv"},
+    )
 
 
 @app.post("/api/transcriptions")
