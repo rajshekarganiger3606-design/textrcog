@@ -58,9 +58,12 @@ def health():
 @app.get("/api/transcriptions")
 def list_transcriptions():
     q = request.args.get("q", "").strip()
+    language = request.args.get("language", "").strip()
     query = Transcription.query
     if q:
         query = query.filter(Transcription.text.like(f"%{q}%"))
+    if language:
+        query = query.filter(Transcription.language == language)
     items = query.order_by(Transcription.created_at.desc()).limit(500).all()
     return jsonify([t.to_dict() for t in items])
 

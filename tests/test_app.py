@@ -48,3 +48,22 @@ def test_health_and_original_speech_recognition_ui():
     script = client.get("/static/app.js")
     assert script.status_code == 200
     assert b"window.SpeechRecognition || window.webkitSpeechRecognition" in script.data
+
+
+def test_history_can_be_filtered_by_language():
+    with app.app_context():
+        db.drop_all()
+        db.create_all()
+    client = app.test_client()
+    client.post("/api/transcriptions", json={"text": "नमस्ते", "language": "hi-IN"})
+    client.post("/api/transcriptions", json={"text": "Hello", "language": "en-IN"})
+
+    response = client.get("/api/transcriptions?language=hi-IN")
+    page = client.get("/")
+
+    assert response.status_code == 200
+    assert [item["language"] for item in response.get_json()] == ["hi-IN"]
+    assert b'id="languageFilter"' in page.data
+    assert b'$("languageFilter").addEventListener("change", loadHistory)' in (
+        client.get("/static/app.js").data
+    )

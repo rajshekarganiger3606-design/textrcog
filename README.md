@@ -2,6 +2,7 @@
 
 Flask + MySQL web app. Speak into the mic; words appear live (interim results in grey, final in black).
 Save transcripts to MySQL and manage them (Create / Read / Update / Delete) in the dashboard.
+Filter transcription history by recognition language as well as by text.
 
 ## Live deployment
 [Open the app](https://textrcog.onrender.com)
