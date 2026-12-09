@@ -1,48 +1,30 @@
 import os
-import tempfile
 
-import pytest
-
+os.environ["DATABASE_URL"] = "sqlite://"
 from app import app
-from models import db
+from app import db
 
 
-@pytest.fixture()
-def client():
-    fd, path = tempfile.mkstemp(suffix=".db")
-    os.close(fd)
-    os.unlink(path)
-    app.config.update(
-        TESTING=True,
-        SQLALCHEMY_DATABASE_URI=f"sqlite:///{path}",
-    )
+def test_crud_and_search():
     with app.app_context():
         db.drop_all()
         db.create_all()
-    with app.test_client() as test_client:
-        yield test_client
-    if os.path.exists(path):
-        os.unlink(path)
-
-
-def test_crud_and_search(client):
+    client = app.test_client()
     created = client.post(
         "/api/transcriptions",
-        json={"text": "नमस्ते from India", "language": "hi", "duration": 12.5},
+        json={"text": "नमस्ते from India", "language": "hi-IN"},
     )
     assert created.status_code == 201
     item = created.get_json()
-    assert item["duration"] == 12.5
 
     listed = client.get("/api/transcriptions?q=India")
     assert listed.status_code == 200
-    payload = listed.get_json()
-    assert payload["total"] == 1
-    assert payload["items"][0]["id"] == item["id"]
+    assert len(listed.get_json()) == 1
+    assert listed.get_json()[0]["id"] == item["id"]
 
     updated = client.put(
         f"/api/transcriptions/{item['id']}",
-        json={"text": "Namaste from India", "language": "auto", "duration": 15},
+        json={"text": "Namaste from India", "language": "en-IN"},
     )
     assert updated.status_code == 200
     assert updated.get_json()["text"] == "Namaste from India"
@@ -52,26 +34,17 @@ def test_crud_and_search(client):
     assert client.get(f"/api/transcriptions/{item['id']}").status_code == 404
 
 
-def test_create_validation_and_stats(client):
-    assert client.post("/api/transcriptions", json={"text": "  "}).status_code == 400
-    assert client.post(
-        "/api/transcriptions",
-        json={"text": "Hello world", "duration": "not-a-number"},
-    ).status_code == 400
-
-    client.post(
-        "/api/transcriptions",
-        json={"text": "Hello world", "language": "en", "duration": 8},
-    )
-    stats = client.get("/api/dashboard/stats")
-    assert stats.status_code == 200
-    data = stats.get_json()
-    assert data["total"] == 1
-    assert data["duration"] == 8
-    assert data["languages"][0]["language"] == "en"
-
-
-def test_health(client):
+def test_health_and_original_speech_recognition_ui():
+    client = app.test_client()
     response = client.get("/health")
     assert response.status_code == 200
-    assert response.get_json()["speech_engine"] == "faster-whisper"
+    assert response.get_json() == {"status": "ok"}
+
+    page = client.get("/")
+    assert page.status_code == 200
+    assert b'id="start"' in page.data
+    assert b"Web Speech API" in page.data
+
+    script = client.get("/static/app.js")
+    assert script.status_code == 200
+    assert b"window.SpeechRecognition || window.webkitSpeechRecognition" in script.data

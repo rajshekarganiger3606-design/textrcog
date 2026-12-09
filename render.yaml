@@ -3,18 +3,10 @@ services:
     name: textrcog
     runtime: python
     buildCommand: pip install -r requirements.txt
-    startCommand: gunicorn --worker-class gthread --workers 1 --threads 100 app:app --bind 0.0.0.0:$PORT
+    startCommand: gunicorn app:app --bind 0.0.0.0:$PORT
     healthCheckPath: /health
     envVars:
       - key: PYTHON_VERSION
         value: 3.10.0
-      - key: SECRET_KEY
-        generateValue: true
       - key: DATABASE_URL
         value: sqlite:///local.db
-      - key: WHISPER_MODEL
-        value: small
-      - key: WHISPER_DEVICE
-        value: cpu
-      - key: WHISPER_COMPUTE_TYPE
-        value: int8

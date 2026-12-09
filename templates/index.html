@@ -3,130 +3,58 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#111827">
-  <title>VoxScript - Real-Time Speech to Text</title>
+  <title>Speech to Text · Hindi + English</title>
   <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
 <body>
-  <aside class="sidebar">
-    <div class="brand"><span class="brand-mark">V</span><span>VoxScript</span></div>
-    <nav>
-      <button class="nav-item active" data-view="dashboard"><span>⌂</span> Dashboard</button>
-      <button class="nav-item" data-view="live"><span>◉</span> Live transcription</button>
-      <button class="nav-item" data-view="history"><span>◷</span> Transcription history</button>
-      <button class="nav-item" data-view="settings"><span>⚙</span> Settings</button>
-    </nav>
-  </aside>
+  <header><h1>🎙️ Speech to Text</h1><p>Speak in Hindi, English, or a mix of both (Hinglish)</p></header>
 
   <main>
-    <header class="topbar">
-      <button id="menu" class="icon-button" aria-label="Open navigation">☰</button>
-      <div>
-        <h1 id="pageTitle">Dashboard</h1>
-        <p id="pageSubtitle">Overview of your speech-to-text activity</p>
+    <section class="card">
+      <div class="row">
+        <label>Language
+          <select id="lang">
+            <option value="hi-IN" selected>Hindi + English mix (hi-IN)</option>
+            <option value="en-IN">English / Hinglish in Roman script (en-IN)</option>
+            <option value="kn-IN">Kannada (kn-IN)</option>
+            <option value="ta-IN">Tamil (ta-IN)</option>
+            <option value="te-IN">Telugu (te-IN)</option>
+          </select>
+        </label>
+        <button id="start" class="primary">Start</button>
+        <button id="stop" disabled>Stop</button>
+        <span id="status" class="status">Idle</span>
       </div>
-      <button id="themeToggle" class="icon-button" title="Toggle theme">◐</button>
-    </header>
-
-    <section id="dashboardView" class="view active">
-      <div class="stats-grid">
-        <article class="stat-card"><div class="stat-icon blue">◷</div><div><span>Total transcriptions</span><strong id="totalCount">0</strong></div></article>
-        <article class="stat-card"><div class="stat-icon purple">◷</div><div><span>Recording time</span><strong id="totalDuration">0m</strong></div></article>
-        <article class="stat-card"><div class="stat-icon green">A</div><div><span>Languages detected</span><strong id="languageCount">0</strong></div></article>
+      <div id="live" class="live" contenteditable="true" placeholder="Transcript appears here…"></div>
+      <div class="row">
+        <button id="save" class="primary">Save to history</button>
+        <button id="clear">Clear</button>
       </div>
-      <div class="dashboard-grid">
-        <article class="panel"><div class="panel-head"><h2>Recent transcriptions</h2></div><div id="recentList" class="recent-list"><p class="muted">Loading...</p></div></article>
-        <article class="panel"><div class="panel-head"><h2>Language statistics</h2></div><div id="languageStats" class="language-list"><p class="muted">Loading...</p></div></article>
-      </div>
+      <p id="unsupported" class="warn" hidden>Your browser has no Web Speech API support. Please use Google Chrome or Edge.</p>
     </section>
 
-    <section id="liveView" class="view">
-      <div class="live-layout">
-        <article class="panel recorder-panel">
-          <div class="recorder-controls">
-            <button id="recordButton" class="record-button" aria-label="Start recording"><span></span></button>
-            <div class="recording-info">
-              <strong id="recordingState">Ready</strong>
-              <time id="recordingTimer">00:00</time>
-            </div>
-          </div>
-          <div id="waveform" class="waveform" aria-hidden="true">
-            <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
-          </div>
-          <div class="live-actions">
-            <button id="startButton" class="primary">Start recording</button>
-            <button id="pauseButton" disabled>Pause</button>
-            <button id="stopButton" class="danger-button" disabled>Stop</button>
-          </div>
-        </article>
-
-        <article class="panel transcript-panel">
-          <div class="panel-head">
-            <h2>Live transcript</h2>
-            <span id="detectedLanguage" class="language-badge">Auto detect</span>
-          </div>
-          <div id="liveTranscript" class="transcript-area" contenteditable="true" placeholder="Your transcription will appear here..." data-placeholder="Your transcription will appear here..."></div>
-          <div id="processingStatus" class="processing-status"><span></span> Processing Whisper audio chunks</div>
-          <div class="live-actions transcript-actions">
-            <button id="copyButton">Copy</button>
-            <button id="clearButton">Clear</button>
-            <button id="saveButton" class="primary" disabled>Save transcription</button>
-          </div>
-        </article>
+    <section class="card">
+      <div class="row between">
+        <h2>Transcription history</h2>
+        <input id="search" type="search" placeholder="Search…">
       </div>
-      <p id="unsupported" class="error-banner" hidden>This browser does not support MediaRecorder. Use a current Chrome or Edge browser.</p>
-    </section>
-
-    <section id="historyView" class="view">
-      <article class="panel">
-        <div class="panel-head history-head">
-          <h2>Transcription history</h2>
-          <input id="historySearch" type="search" placeholder="Search transcriptions...">
-        </div>
-        <div class="table-wrap">
-          <table>
-            <thead><tr><th>ID</th><th>Text</th><th>Language</th><th>Duration</th><th>Created</th><th>Actions</th></tr></thead>
-            <tbody id="historyRows"></tbody>
-          </table>
-        </div>
-        <div class="pagination">
-          <button id="previousPage">Previous</button><span id="pageInfo">Page 1</span><button id="nextPage">Next</button>
-        </div>
-      </article>
-    </section>
-
-    <section id="settingsView" class="view">
-      <div class="settings-grid">
-        <article class="panel">
-          <h2>Transcription settings</h2>
-          <label>Default language mode
-            <select id="languageMode"><option value="auto">Automatic detection</option><option value="hi">Hindi / Hinglish</option><option value="en">English</option></select>
-          </label>
-          <label>Model (configured on server)
-            <input id="modelSetting" value="small (WHISPER_MODEL)" disabled>
-          </label>
-          <label>Maximum audio chunk
-            <input value="8 MB" disabled>
-          </label>
-        </article>
-        <article class="panel">
-          <h2>Appearance</h2>
-          <label>Interface theme
-            <select id="themeSetting"><option value="light">Light</option><option value="dark">Dark</option></select>
-          </label>
-        </article>
-      </div>
+      <table>
+        <thead><tr><th>#</th><th>Text</th><th>Lang</th><th>Created</th><th>Actions</th></tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+      <p id="empty" class="muted" hidden>No transcriptions yet.</p>
     </section>
   </main>
 
-  <dialog id="editDialog">
+  <dialog id="editDlg">
     <h3>Edit transcription</h3>
-    <textarea id="editText" rows="7"></textarea>
-    <div class="live-actions transcript-actions"><button id="editCancel">Cancel</button><button id="editSave" class="primary">Update</button></div>
+    <textarea id="editText" rows="6"></textarea>
+    <div class="row end">
+      <button id="editCancel">Cancel</button>
+      <button id="editSave" class="primary">Update</button>
+    </div>
   </dialog>
 
-  <div id="toast" class="toast" role="status"></div>
-  <script src="https://cdn.socket.io/4.7.5/socket.io.min.js"></script>
   <script src="{{ url_for('static', filename='app.js') }}"></script>
 </body>
 </html>
